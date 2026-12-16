@@ -21,16 +21,22 @@ runs:
     - name: Get latest release or use provided tag
       id: qbt-release
       shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        QBT_TAG: ${{ inputs.qbt_tag }}
       run: |
-        if [ -z "${{ inputs.qbt_tag }}" ]; then
+        if [ -z "$QBT_TAG" ]; then
           echo "No qBittorrent tag provided, fetching latest release..."
-          RELEASE_TAG=$(curl -sf https://api.github.com/repos/userdocs/qbittorrent-nox-static/releases/latest | jq -r '.tag_name')
+          if ! RELEASE_TAG=$(gh api repos/userdocs/qbittorrent-nox-static/releases/latest --jq '.tag_name'); then
+            echo "::error::Failed to fetch qBittorrent release tag from GitHub API"
+            exit 1
+          fi
           if [ -z "$RELEASE_TAG" ] || [ "$RELEASE_TAG" = "null" ]; then
             echo "::error::Failed to fetch qBittorrent release tag from GitHub API"
             exit 1
           fi
         else
-          RELEASE_TAG=${{ inputs.qbt_tag }}
+          RELEASE_TAG=$QBT_TAG
         fi
-        echo "release_tag=$RELEASE_TAG" | tee -a $GITHUB_OUTPUT
-        echo "version_number=$(echo $RELEASE_TAG | grep -P "\d(\.\d+)+" -o | head -n 1)" | tee -a $GITHUB_OUTPUT
+        echo "release_tag=$RELEASE_TAG" | tee -a "$GITHUB_OUTPUT"
+        echo "version_number=$(echo "$RELEASE_TAG" | grep -Eo '[0-9]+(\.[0-9]+)+' | head -n 1)" | tee -a "$GITHUB_OUTPUT"
