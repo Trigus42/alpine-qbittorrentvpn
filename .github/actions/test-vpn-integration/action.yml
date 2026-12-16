@@ -1,5 +1,5 @@
-name: 'WireGuard Integration E2E Test'
-description: 'Builds test image and runs full WireGuard VPN connectivity integration test.'
+name: 'VPN Integration E2E Tests'
+description: 'Builds the test image and runs WireGuard and OpenVPN integration tests.'
 inputs:
   build_sha_short:
     description: "Short SHA for build context"
@@ -26,3 +26,7 @@ runs:
     - name: Run WireGuard E2E connection tests
       shell: bash
       run: bash tests/wireguard_e2e.sh
+
+    - name: Run OpenVPN E2E connection tests
+      shell: bash
+      run: bash tests/openvpn_e2e.sh

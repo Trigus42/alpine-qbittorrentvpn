@@ -96,8 +96,8 @@ jobs:
         with:
           ref: ${{ inputs.commit_sha }}
 
-      - name: WireGuard Integration E2E Test
-        uses: ./.github/actions/test-wireguard-integration
+      - name: VPN Integration E2E Tests
+        uses: ./.github/actions/test-vpn-integration
         with:
           build_sha_short: ${{ steps.version_info.outputs.build_sha_short }}
           qbt_release_tag: ${{ steps.version_info.outputs.qbt_release_tag }}

@@ -1,0 +1,42 @@
+services:
+  openvpn:
+    image: qbittorrentvpn:test
+    cap_add:
+      - NET_ADMIN
+    entrypoint: ["/bin/bash", "/tests/openvpn_server.sh"]
+    volumes:
+      - ./openvpn_server.sh:/tests/openvpn_server.sh:ro
+      - openvpn:/vpn
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q 'Initialization Sequence Completed' /vpn/server.log"]
+      interval: 1s
+      timeout: 1s
+      retries: 30
+
+  qbittorrentvpn:
+    image: qbittorrentvpn:test
+    cap_add:
+      - NET_ADMIN
+    environment:
+      VPN_ENABLED: "yes"
+      VPN_TYPE: openvpn
+      VPN_USERNAME: e2e
+      VPN_PASSWORD: e2e-password
+      HEALTH_CHECK_HOST: 10.8.0.1
+      FIREWALL_CHECK_HOST: 10.8.0.1
+      HEALTH_CHECK_TIMEOUT: "3"
+      WEBUI_PASSWORD: adminadmin
+    ports:
+      - "127.0.0.1::8080"
+    volumes:
+      - openvpn:/vpn:ro
+      - config:/config
+      - downloads:/downloads
+    depends_on:
+      openvpn:
+        condition: service_healthy
+
+volumes:
+  openvpn:
+  config:
+  downloads:
