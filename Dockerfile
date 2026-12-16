@@ -1,16 +1,14 @@
-FROM golang:alpine AS go-builder
-
-RUN apk add --no-cache go
+FROM golang:alpine3.25 AS go-builder
 
 WORKDIR /app
 
 COPY build/dwk/* ./
 RUN \
-    go mod download; \
+    go mod download && \
     CGO_ENABLED=0 GOOS=linux go build -o ./dwk
 
 
-FROM alpine:3.22
+FROM alpine:3.25
 
 # Exit if one of the cont-init.d scripts fails
 ENV S6_BEHAVIOUR_IF_STAGE2_FAILS=2
@@ -33,7 +31,6 @@ RUN \
         openssl \
         openvpn \
         procps \
-        qt5-qtbase \
         sed \
         tzdata \
         wget \
@@ -41,7 +38,7 @@ RUN \
 
 COPY ./build/build-scripts /tmp/build-scripts
 # You can find the available release tags at https://github.com/just-containers/s6-overlay/releases
-ARG S6_OVERLAY_TAG="v3.2.2.0"
+ARG S6_OVERLAY_TAG="v3.2.3.2"
 RUN \
     # Install s6-overlay
     wget https://github.com/just-containers/s6-overlay/releases/download/${S6_OVERLAY_TAG}/s6-overlay-$(/bin/sh /tmp/build-scripts/s6-overlay-arch).tar.xz -O /tmp/s6_overlay.tar.xz && \
@@ -52,7 +49,7 @@ RUN \
 ARG QBITTORRENT_TAG
 RUN \
     # Install qbittorrent-nox
-    if [ -z $QBITTORRENT_TAG ]; then QBT_DL_PATH="latest/download/$(/bin/sh /tmp/build-scripts/qbittorrent-nox-static-arch)-qbittorrent-nox"; else QBT_DL_PATH="download/$QBITTORRENT_TAG/$(/bin/sh /tmp/build-scripts/qbittorrent-nox-static-arch)-qbittorrent-nox"; fi && \
+    if [ -z "$QBITTORRENT_TAG" ]; then QBT_DL_PATH="latest/download/$(/bin/sh /tmp/build-scripts/qbittorrent-nox-static-arch)-qbittorrent-nox"; else QBT_DL_PATH="download/$QBITTORRENT_TAG/$(/bin/sh /tmp/build-scripts/qbittorrent-nox-static-arch)-qbittorrent-nox"; fi && \
     wget -O /bin/qbittorrent-nox "https://github.com/userdocs/qbittorrent-nox-static/releases/$QBT_DL_PATH" && \
     chmod +x /bin/qbittorrent-nox
 
@@ -63,7 +60,7 @@ RUN \
     --mount=type=bind,from=go-builder,src=/app/,dst=/mnt/go-builder/ \
     cp /mnt/go-builder/dwk /scripts/helper/dwk
 
-RUN \ 
+RUN \
     # Set exec permissions
     chmod +x -R /scripts/ /etc/s6-overlay && \
     # Rename wg-quick to bypass AppArmor profile on Ubuntu 25.10+

@@ -6,6 +6,8 @@ on:
     tags: [ 'v*.*.*' ]
     paths:
       - '.github/workflows/**'
+      - '.github/actions/**'
+      - 'tests/**'
       - 'rootfs/**'
       - 'build/**'
       - 'Dockerfile'
@@ -13,6 +15,8 @@ on:
     branches: [ "master" ]
     paths:
       - '.github/workflows/**'
+      - '.github/actions/**'
+      - 'tests/**'
       - 'rootfs/**'
       - 'build/**'
       - 'Dockerfile'
