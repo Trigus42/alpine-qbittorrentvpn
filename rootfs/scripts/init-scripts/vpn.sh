@@ -201,6 +201,9 @@ if [[ $VPN_ENABLED != "no" ]]; then
         # Allow to specify relative positions for additional files (like ca, cert, key, ...)
         pushd /config/openvpn/ > /dev/null
 
+        openvpn_startup_timeout=$((2 * HEALTH_CHECK_TIMEOUT))
+        openvpn_startup_deadline=$((SECONDS + openvpn_startup_timeout))
+
         # Check if IPv6 is enabled
         if [ "$(cat /sys/module/ipv6/parameters/disable)" == "0" ]; then
             # Check if credential file exists and is not empty
@@ -242,7 +245,7 @@ if [[ $VPN_ENABLED != "no" ]]; then
         popd > /dev/null
 
         # Get OpenVPN PID
-        openvpn_pid=$(pidof openvpn)
+        openvpn_pid=$(pidof openvpn || true)
         if [[ "$DEBUG" == "yes" ]]; then
             echo "$(date +'%Y-%m-%d %H:%M:%S') [DEBUG] OpenVPN PID: $openvpn_pid"
         fi
@@ -257,6 +260,10 @@ if [[ $VPN_ENABLED != "no" ]]; then
             # Startup was successfull
             elif [[ -f /tmp/openvpn_startup_finished ]]; then
                 break
+            elif (( SECONDS >= openvpn_startup_deadline )); then
+                echo "--------------------"
+                echo "$(date +'%Y-%m-%d %H:%M:%S') [ERROR] OpenVPN startup timed out after ${openvpn_startup_timeout}s (2 x HEALTH_CHECK_TIMEOUT)"
+                exit 1
             fi
             sleep 0.1
         done

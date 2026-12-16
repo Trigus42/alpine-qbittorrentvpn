@@ -48,7 +48,7 @@ WARNING: Only with the `latest` tag will you continuously receive updates.
 |`FIREWALL_CHECK_INTERVAL`| Interval in seconds between kill-switch (firewall) checks |`5`|`5`|
 |`HEALTH_CHECK_HOST`| Host or IP that will be used to check if the connection is still up |`8.8.8.8`|`1.1.1.1`|
 |`HEALTH_CHECK_INTERVAL`| Interval in seconds between connection checks |`5`|`5`|
-|`HEALTH_CHECK_TIMEOUT`| Time in seconds to wait for the internet connection to be restored before restarting |`30`|`15`|
+|`HEALTH_CHECK_TIMEOUT`| Connection check timeout in seconds. VPN startup is limited to twice this value. |`30`|`15`|
 |`LEGACY_IPTABLES`| Use iptables instead of nftables for legacy systems |`yes`|`no`|
 |`PGID`| GID to be applied to /config files and /downloads  |`99`|`1000`|
 |`PUID`| UID that qBt will be run as and to be applied to /config files and /downloads |`99`|`1000`|
