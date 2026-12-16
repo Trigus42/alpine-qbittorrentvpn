@@ -37,8 +37,12 @@ process_components() {
                 fi
                 
                 # Add it to the requested bundle
-                mkdir -p "${S6_RC_DIR}/${bundle}/contents.d"
-                touch "${S6_RC_DIR}/${bundle}/contents.d/${name}"
+                local bundle_dir="${S6_RC_DIR}/${bundle}"
+                if [[ "$bundle" == "user" ]]; then
+                    bundle_dir="/etc/s6-overlay/user-bundles.d/user"
+                fi
+                mkdir -p "${bundle_dir}/contents.d"
+                touch "${bundle_dir}/contents.d/${name}"
                 echo "[custom-s6] ${name} added to ${bundle} bundle."
             fi
         done

@@ -83,13 +83,25 @@ else
 	export UMASK="002"
 fi
 
+# qBittorrent >= 5.2 stores this in [WebUI], while older profiles use
+# WebUI\Password_PBKDF2 under [Preferences]. Preserve either representation.
+webui_password_set=false
+if awk '
+    /^\[/ { section = $0 }
+    section == "[Preferences]" && /^WebUI\\Password_PBKDF2=.+/ { found = 1 }
+    section == "[WebUI]" && /^Password_PBKDF2=.+/ { found = 1 }
+    END { exit !found }
+' "$qbt_config_path"; then
+    webui_password_set=true
+fi
+
 # Set WebUI password
-if [[ -n "${WEBUI_PASSWORD}" ]] && ! grep -Exq 'WebUI\\Password_PBKDF2=.+' "$qbt_config_path"; then
+if [[ -n "${WEBUI_PASSWORD}" ]] && [[ "$webui_password_set" == false ]]; then
 	echo "$(date +'%Y-%m-%d %H:%M:%S') [INFO] Setting WebUI password to WEBUI_PASSWORD"
 	salt="$(dd if=/dev/urandom bs=16 count=1 status=none | base64)"
 	key="$(/scripts/helper/dwk "$WEBUI_PASSWORD" "$salt" | head -2 | tail -1)"
 	sed -i "/\[Preferences\]/a WebUI\\\Password_PBKDF2=\"@ByteArray($salt:$key)\"" "$qbt_config_path"
-elif ! grep -Exq 'WebUI\\Password_PBKDF2=.+' "$qbt_config_path"; then
+elif [[ "$webui_password_set" == false ]]; then
 	echo "$(date +'%Y-%m-%d %H:%M:%S') [INFO] WebUI password not set. To access the WebUI set a password or get a temporary password from the qBittorrent logs."
 fi
 
@@ -99,14 +111,14 @@ if [[ ${VPN_ENABLED,,} != 'no' ]]; then
 		echo "$(date +'%Y-%m-%d %H:%M:%S') [DEBUG] Setting qBt bind interface to \"${VPN_DEVICE_TYPE}\""
 	fi
 	if ! grep -Exq 'Session\\Interface=.*' "$qbt_config_path"; then
-		sed -i "/\[BitTorrent\]/a Session\\Interface=${VPN_DEVICE_TYPE}" "$qbt_config_path"
+		sed -i "/\[BitTorrent\]/a Session\\\\Interface=${VPN_DEVICE_TYPE}" "$qbt_config_path"
 	else
-		sed -i -E "s/^Session\\Interface=.*\$/Session\\Interface=${VPN_DEVICE_TYPE}/gm" "$qbt_config_path"
+		sed -i -E "s/^Session\\\\Interface=.*\$/Session\\\\Interface=${VPN_DEVICE_TYPE}/g" "$qbt_config_path"
 	fi
 	if ! grep -Exq 'Session\\InterfaceName=.*' "$qbt_config_path"; then
-		sed -i "/\[BitTorrent\]/a Session\\InterfaceName=${VPN_DEVICE_TYPE}" "$qbt_config_path"
+		sed -i "/\[BitTorrent\]/a Session\\\\InterfaceName=${VPN_DEVICE_TYPE}" "$qbt_config_path"
 	else
-		sed -i -E "s/^Session\\InterfaceName=.*\$/Session\\InterfaceName=${VPN_DEVICE_TYPE}/gm" "$qbt_config_path"
+		sed -i -E "s/^Session\\\\InterfaceName=.*\$/Session\\\\InterfaceName=${VPN_DEVICE_TYPE}/g" "$qbt_config_path"
 	fi
 fi
 

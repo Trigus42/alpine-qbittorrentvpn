@@ -10,11 +10,12 @@ inputs:
 runs:
   using: 'composite'
   steps:
-    - name: Build AMD64 and load for testing
+    - name: Build native image and load for testing
       uses: docker/build-push-action@v5
       with:
         context: .
         load: true
+        pull: true
         tags: qbittorrentvpn:test
         build-args: |
           "SOURCE_COMMIT=${{ inputs.build_sha_short }}"
